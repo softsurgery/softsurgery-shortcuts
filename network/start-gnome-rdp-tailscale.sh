@@ -8,6 +8,36 @@ set -euo pipefail
 # Ubuntu
 # ==========================================
 
+SKIP_DEPS=false
+
+usage() {
+    cat <<EOF
+Usage: $(basename "$0") [OPTIONS]
+
+Options:
+  --skip-deps    Skip installing apt dependencies
+  -h, --help     Show this help message
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --skip-deps)
+            SKIP_DEPS=true
+            shift
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $1" >&2
+            usage >&2
+            exit 1
+            ;;
+    esac
+done
+
 echo "=================================="
 echo " GNOME Remote Desktop Bootstrap"
 echo "=================================="
@@ -19,12 +49,16 @@ if [[ "$EUID" -eq 0 ]]; then
 fi
 
 # 2. Install dependencies
-echo "[1/8] Installing dependencies..."
+if [[ "$SKIP_DEPS" == true ]]; then
+    echo "[1/8] Skipping dependency installation (--skip-deps)..."
+else
+    echo "[1/8] Installing dependencies..."
 
-sudo apt-get update
-sudo apt-get install -y \
-    gnome-remote-desktop \
-    openssl
+    sudo apt-get update
+    sudo apt-get install -y \
+        gnome-remote-desktop \
+        openssl
+fi
 
 # 3. Configure certificate directory
 echo "[2/8] Preparing TLS certificates..."
